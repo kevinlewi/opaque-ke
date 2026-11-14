@@ -177,18 +177,37 @@ pub type ServerSetupLen<
 impl<CS: CipherSuite, SK: Clone, OS: Clone> ServerSetup<CS, SK, OS> {
     /// Create [`ServerSetup`] with the given keypair and OPRF seed.
     ///
-    /// This function should not be used to restore a previously-existing
-    /// instance of [`ServerSetup`]. Instead, use [`ServerSetup::serialize`] and
-    /// [`ServerSetup::deserialize`] for this purpose.
+    /// This function generates a new dummy public key, so it should not be used
+    /// to restore a previously-existing instance of [`ServerSetup`]. Instead,
+    /// use [`ServerSetup::deserialize`] or [`ServerSetup::from_parts`] for this
+    /// purpose.
     pub fn new_with_key_pair_and_seed<R: CryptoRng>(
         rng: &mut R,
         keypair: KeyPair<KeGroup<CS>, SK>,
         oprf_seed: OS,
     ) -> Self {
+        let dummy_pk = KeyPair::<KeGroup<CS>>::random(rng).public().clone();
+        Self::from_parts(keypair, oprf_seed, dummy_pk)
+    }
+
+    /// Create [`ServerSetup`] from its individual parts, as returned by
+    /// [`ServerSetup::keypair`], [`ServerSetup::oprf_seed`], and
+    /// [`ServerSetup::dummy_public_key`].
+    ///
+    /// This can be used instead of [`ServerSetup::deserialize`] to restore a
+    /// previously-existing instance, e.g. when the keypair and OPRF seed are
+    /// held remotely. The dummy public key is used to respond to login
+    /// attempts for unregistered users, and should be taken from an existing
+    /// [`ServerSetup`] and persisted, rather than regenerated.
+    pub fn from_parts(
+        keypair: KeyPair<KeGroup<CS>, SK>,
+        oprf_seed: OS,
+        dummy_public_key: PublicKey<KeGroup<CS>>,
+    ) -> Self {
         Self {
             oprf_seed,
             keypair,
-            dummy_pk: KeyPair::<KeGroup<CS>>::random(rng).public().clone(),
+            dummy_pk: dummy_public_key,
         }
     }
 
@@ -239,14 +258,25 @@ impl<CS: CipherSuite, SK: Clone, OS: Clone> ServerSetup<CS, SK, OS> {
     pub fn keypair(&self) -> &KeyPair<KeGroup<CS>, SK> {
         &self.keypair
     }
+
+    /// Returns the OPRF seed
+    pub fn oprf_seed(&self) -> &OS {
+        &self.oprf_seed
+    }
+
+    /// Returns the public key used to respond to unregistered users
+    pub fn dummy_public_key(&self) -> &PublicKey<KeGroup<CS>> {
+        &self.dummy_pk
+    }
 }
 
 impl<CS: CipherSuite, SK: Clone> ServerSetup<CS, SK> {
     /// Create [`ServerSetup`] with the given keypair
     ///
-    /// This function should not be used to restore a previously-existing
-    /// instance of [`ServerSetup`]. Instead, use [`ServerSetup::serialize`] and
-    /// [`ServerSetup::deserialize`] for this purpose.
+    /// This function generates a new dummy public key, so it should not be used
+    /// to restore a previously-existing instance of [`ServerSetup`]. Instead,
+    /// use [`ServerSetup::deserialize`] or [`ServerSetup::from_parts`] for this
+    /// purpose.
     pub fn new_with_key_pair<R: CryptoRng>(rng: &mut R, keypair: KeyPair<KeGroup<CS>, SK>) -> Self {
         let mut oprf_seed = Array::default();
         rng.fill_bytes(&mut oprf_seed);
