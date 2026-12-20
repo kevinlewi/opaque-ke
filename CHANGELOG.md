@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+* Passed exact-length inputs to voprf deserialization (thanks to UneBaguette
+  for #442)
+
 ## 5.0.0-pre.0 (November 13, 2026)
 * Increased MSRV to 1.88
 * Migrated to the RustCrypto 0.14 dependencies (fixes RUSTSEC-2026-0387)
