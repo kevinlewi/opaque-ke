@@ -93,13 +93,14 @@ pub struct Ke1Message<G: Group> {
 //==================== //
 /////////////////////////
 
-// Consists of a session key, followed by two mac keys: (session_key, km2, km3)
+// Consists of a session key, followed by two mac keys: (session_key, km2, km3).
+// All of them are wiped when the struct is dropped.
 pub(super) struct DerivedKeys<H: OutputSizeUser> {
-    pub(super) session_key: Output<H>,
-    pub(super) km2: Output<H>,
-    pub(super) km3: Output<H>,
+    pub(super) session_key: Zeroizing<Output<H>>,
+    pub(super) km2: Zeroizing<Output<H>>,
+    pub(super) km3: Zeroizing<Output<H>>,
     #[cfg(test)]
-    pub(super) handshake_secret: Output<H>,
+    pub(super) handshake_secret: Zeroizing<Output<H>>,
 }
 
 /// Helper bundle containing the common `TripleDH` server state that both
@@ -237,20 +238,30 @@ pub(super) fn derive_keys<'a, H: Hash>(
         hkdf.input_ikm(ikm);
     }
 
-    let (_, extracted_ikm) = hkdf.finalize();
-    let handshake_secret = derive_secrets::<H>(
+    let (prk, extracted_ikm) = hkdf.finalize();
+    // The PRK is not needed after extraction; `Hkdf` itself has no zeroization.
+    drop(Zeroizing::new(prk));
+    let handshake_secret = Zeroizing::new(derive_secrets::<H>(
         &extracted_ikm,
         STR_HANDSHAKE_SECRET,
         hashed_derivation_transcript,
-    )?;
-    let session_key = derive_secrets::<H>(
+    )?);
+    let session_key = Zeroizing::new(derive_secrets::<H>(
         &extracted_ikm,
         STR_SESSION_KEY,
         hashed_derivation_transcript,
-    )?;
+    )?);
 
-    let km2 = hkdf_expand_label::<H>(&handshake_secret, STR_SERVER_MAC, b"")?;
-    let km3 = hkdf_expand_label::<H>(&handshake_secret, STR_CLIENT_MAC, b"")?;
+    let km2 = Zeroizing::new(hkdf_expand_label::<H>(
+        &handshake_secret,
+        STR_SERVER_MAC,
+        b"",
+    )?);
+    let km3 = Zeroizing::new(hkdf_expand_label::<H>(
+        &handshake_secret,
+        STR_CLIENT_MAC,
+        b"",
+    )?);
 
     Ok(DerivedKeys {
         session_key,

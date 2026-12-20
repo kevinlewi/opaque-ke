@@ -438,7 +438,7 @@ where
         Ok(GenerateKe2Result {
             state: KemKe2State {
                 base_state: super::tripledh::Ke2State {
-                    session_key: derived_keys.session_key.clone(),
+                    session_key: (*derived_keys.session_key).clone(),
                     expected_mac,
                 },
                 kem_encapsulation_key: builder.kem_encapsulation_key.clone(),
@@ -453,9 +453,9 @@ where
                 kem_ciphertext: builder.kem_ciphertext.clone(),
             },
             #[cfg(test)]
-            handshake_secret: derived_keys.handshake_secret,
+            handshake_secret: (*derived_keys.handshake_secret).clone(),
             #[cfg(test)]
-            km2: derived_keys.km2,
+            km2: (*derived_keys.km2).clone(),
         })
     }
 
@@ -516,12 +516,12 @@ where
         )?;
 
         Ok(GenerateKe3Result {
-            session_key: derived_keys.session_key,
+            session_key: (*derived_keys.session_key).clone(),
             message: super::tripledh::Ke3Message { mac: client_mac },
             #[cfg(test)]
-            handshake_secret: derived_keys.handshake_secret,
+            handshake_secret: (*derived_keys.handshake_secret).clone(),
             #[cfg(test)]
-            km3: derived_keys.km3,
+            km3: (*derived_keys.km3).clone(),
         })
     }
 

@@ -3,6 +3,8 @@
 ## Unreleased
 * Passed exact-length inputs to voprf deserialization (thanks to UneBaguette
   for #442)
+* Zeroized intermediate secrets during registration and login (thanks to
+  TechGeeksIO for #446)
 
 ## 5.0.0-pre.0 (November 13, 2026)
 * Increased MSRV to 1.88

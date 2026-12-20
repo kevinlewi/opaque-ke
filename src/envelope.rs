@@ -16,7 +16,7 @@ use hmac::{Hmac, KeyInit, Mac};
 use hybrid_array::Array;
 use hybrid_array::typenum::{Sum, U32};
 use rand::CryptoRng;
-use zeroize::Zeroize;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::ciphersuite::{CipherSuite, KeGroup, OprfHash};
 use crate::errors::{InternalError, ProtocolError};
@@ -153,7 +153,7 @@ impl<CS: CipherSuite> Envelope<CS> {
         aad: impl Iterator<Item = &'a [u8]>,
         mode: InnerEnvelopeMode,
     ) -> Result<SealRawResult<CS>, InternalError> {
-        let mut hmac_key = Output::<OprfHash<CS>>::default();
+        let mut hmac_key = Zeroizing::new(Output::<OprfHash<CS>>::default());
         let mut export_key = Output::<OprfHash<CS>>::default();
 
         randomized_pwd_hasher
@@ -178,7 +178,7 @@ impl<CS: CipherSuite> Envelope<CS> {
             },
             export_key,
             #[cfg(test)]
-            hmac_key,
+            (*hmac_key).clone(),
         ))
     }
 
@@ -225,7 +225,7 @@ impl<CS: CipherSuite> Envelope<CS> {
         randomized_pwd_hasher: Hkdf<OprfHash<CS>>,
         aad: impl Iterator<Item = &'a [u8]>,
     ) -> Result<OpenedInnerEnvelope<CS>, InternalError> {
-        let mut hmac_key = Output::<OprfHash<CS>>::default();
+        let mut hmac_key = Zeroizing::new(Output::<OprfHash<CS>>::default());
         let mut export_key = Output::<OprfHash<CS>>::default();
 
         randomized_pwd_hasher
