@@ -7,6 +7,10 @@
   TechGeeksIO for #446)
 * Added `ServerSetup::from_parts` and accessors for the OPRF seed and dummy
   public key (#429)
+* Documented enabling rand's `sys_rng` feature to use `SysRng` (thanks to
+  ZainnQureshii for #443)
+* Upgraded voprf to 0.6.0-pre.3, now pinned to that exact version
+* Upgraded ml-kem from 0.3.0-rc.0 to 0.3
 
 ## 5.0.0-pre.0 (November 13, 2026)
 * Increased MSRV to 1.88

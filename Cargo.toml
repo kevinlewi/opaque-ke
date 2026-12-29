@@ -55,7 +55,7 @@ generic-array = { version = "1", features = ["hybrid-array-0_4", "zeroize"] }
 hkdf = "0.13"
 hmac = "0.13"
 hybrid-array = "0.4"
-ml-kem = { version = "0.3.0-rc.0", default-features = false, features = [
+ml-kem = { version = "0.3", default-features = false, features = [
   "zeroize",
 ], optional = true }
 rand = { version = "0.10", default-features = false }
@@ -63,7 +63,7 @@ serde = { version = "1", default-features = false, features = [
   "derive",
 ], optional = true }
 subtle = { version = "2.6", default-features = false }
-voprf = { version = "0.6.0-pre.2", default-features = false, features = [
+voprf = { version = "=0.6.0-pre.3", default-features = false, features = [
   "danger",
 ] }
 zeroize = { version = "1.8", features = ["zeroize_derive"] }
