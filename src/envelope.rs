@@ -77,7 +77,7 @@ pub(crate) struct Envelope<CS: CipherSuite> {
 }
 
 // Note that this struct represents an envelope that has been "opened" with the
-// asssociated key. This key is also used to derive the export_key parameter,
+// associated key. This key is also used to derive the export_key parameter,
 // which is technically unrelated to the envelope's encrypted and authenticated
 // contents.
 pub(crate) struct OpenedEnvelope<'a, CS: CipherSuite> {

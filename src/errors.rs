@@ -16,7 +16,7 @@ use displaydoc::Display;
 /// Represents an error in the manipulation of internal cryptographic data
 #[derive(Clone, Copy, Display, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum InternalError {
-    /// Size of input is empty or longer then [`u16::MAX`].
+    /// Size of input is empty or longer than [`u16::MAX`].
     HashToScalar,
     /// Computing HKDF failed while deriving subkeys
     HkdfError,
