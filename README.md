@@ -22,7 +22,7 @@ Installation
 Add the following line to the dependencies of your `Cargo.toml`:
 
 ```
-opaque-ke = "5.0.0-pre.0"
+opaque-ke = "=5.0.0-pre.1"
 ```
 
 The API examples that use `rand::rngs::SysRng` also require Rand with the

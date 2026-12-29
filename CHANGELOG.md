@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.0.0-pre.1 (December 29, 2026)
 * Passed exact-length inputs to voprf deserialization (thanks to UneBaguette
   for #442)
 * Zeroized intermediate secrets during registration and login (thanks to
