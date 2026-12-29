@@ -5,6 +5,8 @@
   for #442)
 * Zeroized intermediate secrets during registration and login (thanks to
   TechGeeksIO for #446)
+* Added `ServerSetup::from_parts` and accessors for the OPRF seed and dummy
+  public key (#429)
 
 ## 5.0.0-pre.0 (November 13, 2026)
 * Increased MSRV to 1.88

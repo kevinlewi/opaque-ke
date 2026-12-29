@@ -1327,6 +1327,41 @@ fn test_scalar_always_nonzero() -> Result<(), ProtocolError> {
 }
 
 #[test]
+fn test_server_setup_from_parts() -> Result<(), ProtocolError> {
+    fn inner<CS: CipherSuite>(_test_vector: &str) -> Result<(), ProtocolError> {
+        let server_setup = ServerSetup::<CS>::new(&mut UnwrapErr(SysRng));
+        let restored = ServerSetup::<CS>::from_parts(
+            server_setup.keypair().clone(),
+            server_setup.oprf_seed().clone(),
+            server_setup.dummy_public_key().clone(),
+        );
+
+        assert_eq!(server_setup.oprf_seed().0, restored.oprf_seed().0);
+        assert_eq!(
+            server_setup.keypair().private().serialize(),
+            restored.keypair().private().serialize()
+        );
+        assert_eq!(
+            server_setup.keypair().public().serialize(),
+            restored.keypair().public().serialize()
+        );
+        assert_eq!(
+            server_setup.dummy_public_key().serialize(),
+            restored.dummy_public_key().serialize()
+        );
+
+        Ok(())
+    }
+
+    triple_dh_ciphersuites!(run_all!(inner));
+    #[cfg(feature = "kem")]
+    triple_dh_kem_ciphersuites!(run_all!(inner));
+    sigma_i_ciphersuites!(run_all!(inner));
+
+    Ok(())
+}
+
+#[test]
 fn test_reflected_value_error_registration() -> Result<(), ProtocolError> {
     fn inner<CS: CipherSuite>(_test_vector: &str) -> Result<(), ProtocolError> {
         let credential_identifier = b"credentialIdentifier";
